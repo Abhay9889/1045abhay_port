@@ -1,6 +1,20 @@
 @font-face{font-family:Manrope;src:url(type.woff2);font-weight:200 800}
 *{box-sizing:border-box}
-:root{--orange:#ff682e;--pad:7vw;scroll-behavior:smooth;color-scheme:dark}
+:root{
+ --bg-void:#121317;--bg-studio:#191a1e;--bg-studio-mid:#2b2c33;
+ --ink-primary:#faf9f6;--ink-secondary:#d0d1d5;--ink-muted:rgba(208,209,213,.58);
+ --orange:#ff682e;--copper-soft:#ffc078;--slate-rim:#839dff;--slate-soft:#a7cfff;
+ --glass-bg:rgba(24,26,32,.68);--glass-header:rgba(22,23,29,.66);
+ --glass-border:rgba(255,255,255,.17);--glass-specular:rgba(255,255,255,.28);
+ --glass-shadow:0 14px 38px rgba(0,0,0,.36);
+ --pad:7vw;
+ --yaw-sin:0;--yaw-back:0;--hud-op:0;--key-x:72%;--rim-x:34%;
+ --grade-gray:.74;--grade-sepia:.05;--grade-contrast:1.06;--grade-bright:1;--grade-rim-op:.44;
+ --z-portrait-anchor:0;--z-hero-vfx:1;--z-hero-copy:2;--z-portrait-stage:3;
+ --z-hero-front:4;--z-hero-base:5;--z-orbit-hud:6;--z-flight-vfx:7;
+ --z-sections:8;--z-motion-toggle:10;--z-header:20;--z-badge-docked:24;
+ scroll-behavior:smooth;color-scheme:dark
+}
 body{margin:0;background:#090909;color:#faf9f6;font:600 16px Manrope,sans-serif}
 a{color:inherit;text-decoration:none;transition:.25s}
 a:hover,i{color:var(--orange);font-style:normal}
@@ -31,7 +45,7 @@ svg:not(header svg){width:22px;height:22px;fill:none;stroke:currentColor;stroke-
 .social{gap:26px}
 .scroll{font-size:13px;color:#bbb}
 #motion{width:42px;height:42px;border-radius:50%;border:1px solid #ffffff55}
-.block{padding:8vw var(--pad);border-top:1px solid #282828}
+.block{padding:8vw var(--pad);border-top:1px solid #282828;contain:layout style}
 h2{font-size:clamp(42px,6vw,120px);margin:0 0 .8em}
 p,#skills{font-size:clamp(17px,1.55vw,28px);max-width:65ch;color:#bbb;line-height:1.65}
 b{display:inline-block;width:6em;color:white}
@@ -146,8 +160,7 @@ body.still .flight{display:none}
 #motion{position:absolute;right:var(--pad);top:calc(max(40px,6.5vh) * -1 + max(650px,100svh) - 21px);z-index:9}
 #motion.docked{top:auto}
 @media(max-width:800px){#motion{top:calc(max(720px,100svh) - 61px)}}
-#badge:not(.small){width:1080px;height:1080px;perspective:1600px}
-#badge:not(.small) .coin .frame{border-width:3px;transform:none}
+/* Consolidated #badge styles live at the bottom of style.css. */
 
 
 
@@ -162,25 +175,17 @@ body.still .flight{display:none}
 .flight .spark{position:absolute;top:0;left:0;width:3px;height:3px;border-radius:50%;background:#ffe69a;box-shadow:0 0 6px 2px #ff6419;will-change:transform}
 @media(max-width:800px){.portrait{mask-image:radial-gradient(ellipse 48% 50% at 50% 44%,black 42%,transparent 98%)}}
 
-.frame{background:url(poses/00.webp) center/cover no-repeat}
+/* Legacy .frame mask removed; portrait canvas owns soft bust silhouette + dissolve mask. */
 .flight .plume{
  aspect-ratio:2/3;background:url(wing.webp) no-repeat;
  background-size:1000% 600%;
 }
 #badge,#badge .coin,#badge .coin .frame{border-radius:0}
 #badge .coin:before,#badge .coin:after{display:none}
-#badge:not(.small) .coin .frame,.portrait{
- border:0;
- mask-image:linear-gradient(90deg,transparent,black 22% 78%,transparent),linear-gradient(transparent,black 18% 72%,transparent);
- mask-composite:intersect
-}
+/* #badge mask handled inside canvas */
 #badge.small,#badge.small .coin .frame{border-radius:6px}
 #badge.small{background:linear-gradient(to right,var(--orange) var(--read),#444 0) bottom/100% 2px no-repeat}
-#badge:not(.small) .coin .frame,.portrait{
- mask-image:linear-gradient(transparent 0%,black 5% 80%,transparent 100%);
- filter:grayscale(.75) contrast(1.06) drop-shadow(0 12px 22px #08080a55)
-}
-#badge.small{background:none}
+/* Consolidated mask & grade handled inside portrait canvas and bottom #badge block. */
 /* Frosted panels follow the existing content grid. */
 #projects,#about,#research{
  background-image:radial-gradient(ellipse at 4% 25%,#99503133,transparent 42%),radial-gradient(ellipse at 96% 75%,#67799a38,transparent 48%)
@@ -247,7 +252,7 @@ article img,.art{transform:perspective(1100px) translateZ(var(--lift,0px))}
 /* Keep the layout anchor still while the photograph follows the camera. */
 #home .portrait{mask-image:none;filter:none}
 
-#badge:not(.small) .coin .frame{filter:grayscale(.78) contrast(1.07) brightness(var(--exposure,1))}
+/* Dynamic grade filter handled by --grade-* tokens on #badge .coin .frame. */
 .flight:before{
  content:"";position:absolute;inset:0;opacity:var(--fire,0);
  background:radial-gradient(ellipse 28% 2px at var(--origin),#fffedf,transparent),
@@ -430,8 +435,7 @@ header .talk[aria-current]{color:#160d08;background:var(--orange)}
 .talk:hover span{transform:translate(2px,-2px)}
 body:not(.still) nav a[aria-current] svg{animation:iconPop .54s ease-out}
 @keyframes iconPop{45%{transform:translateY(-3px) scale(1.18) rotate(7deg)}}
-#badge.small .coin{overflow:hidden;border-radius:50%;background:linear-gradient(150deg,#ffa97642,#ffffff09);border:1px solid #ffffff46}
-#badge.small .coin .frame{border-radius:50%}
+/* #badge.small styling consolidated in bottom block. */
 #skills,#certifications{scroll-margin-top:106px}
 .block{scroll-margin-top:26px}
 @media(max-width:1100px){header{inset:12px 3vw auto;padding-left:14px}header nav{gap:0;font-size:13px}header nav a,header nav a:first-child{padding:0 9px;gap:5px}}
@@ -475,11 +479,25 @@ body.still .lens,body.still header svg{transition:none}
 .social a{
  width:40px;height:40px;display:grid;place-items:center;border-radius:50%;
  background:linear-gradient(140deg,#ffffff10,#ffffff03);border:1px solid #ffffff20;
- box-shadow:inset 0 1px #ffffff0f;transition:background .3s,border-color .3s
+ box-shadow:inset 0 1px #ffffff0f;
+ transition:background .28s ease,border-color .28s ease,color .28s ease,box-shadow .28s ease,transform .28s ease
 }
-.social img{filter:brightness(0) invert(1)}
-.social a:is(:hover,:focus-visible){background:#ff77321f;border-color:#ff995a9c;color:#ff975e}
-.social a:is(:hover,:focus-visible) img{filter:brightness(0) saturate(100%) invert(67%) sepia(85%) saturate(1623%) hue-rotate(328deg) brightness(107%)}
+.social img{filter:brightness(0) invert(1);transition:filter .28s ease}
+.social a:is(:hover,:focus-visible){transform:translateY(-2px)}
+.social a[aria-label="GitHub"]:is(:hover,:focus-visible){
+ background:#f6f8fa;border-color:#f6f8fa;color:#181717;
+ box-shadow:0 6px 20px rgba(246,248,250,.32),inset 0 1px rgba(255,255,255,.8)
+}
+.social a[aria-label="GitHub"]:is(:hover,:focus-visible) img{filter:brightness(0)}
+.social a[aria-label="LinkedIn"]:is(:hover,:focus-visible){
+ background:#0A66C2;border-color:#2b85df;color:#fff;
+ box-shadow:0 6px 20px rgba(10,102,194,.52),inset 0 1px rgba(255,255,255,.28)
+}
+.social a[aria-label="LinkedIn"]:is(:hover,:focus-visible) img{filter:brightness(0) invert(1)}
+.social a[aria-label="Email"]:is(:hover,:focus-visible){
+ background:#EA4335;border-color:#f36559;color:#fff;
+ box-shadow:0 6px 20px rgba(234,67,53,.5),inset 0 1px rgba(255,255,255,.28)
+}
 @media(prefers-reduced-motion:no-preference){
  body:not(.still) .actions .btn:is(:hover,:focus-visible){transform:perspective(550px) translateY(-3px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
  body:not(.still) .actions .btn:active{transform:scale(.97)}
@@ -489,4 +507,63 @@ body.still .lens,body.still header svg{transition:none}
 }
 @keyframes downloadCue{35%{transform:translateY(4px)}70%{transform:translateY(-2px)}}
 @media(max-width:360px){.actions .btn{padding:0 10px;gap:6px}.actions svg{width:16px}}
+/* Original clean hero look + consolidated #badge with smooth conic --read ring */
+#home{
+ background:radial-gradient(ellipse at 70% 48%,#343338,#18191d 65%,#141518);
+ isolation:isolate;overflow:clip
+}
+#home::before,#home::after{display:none;content:none}
+#about{border-top-color:#282828}
+#home .portrait{z-index:0;mask-image:none;filter:none;background:none;visibility:hidden}
+#home canvas{z-index:1;pointer-events:none;transform:none}
+#hero-wave-front{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;transform:none;mix-blend-mode:screen;will-change:opacity}
+#home .intro{z-index:2;max-width:none}
+#home .base{z-index:5}
+.flight{z-index:6}
+.block>*{position:relative;z-index:7}
+#motion,#motion.docked{z-index:10}
+header{z-index:20}
+
+/* Single conflict-free #badge definition (clean original look + conic reading-progress ring) */
+#badge{
+ position:fixed;top:0;left:0;
+ width:var(--badge-size,54px);height:var(--badge-size,54px);
+ padding:0;border:0;border-radius:calc(var(--dock,0) * 50%);
+ background:none;opacity:0;pointer-events:none;
+ transform-origin:0 0;transition:none;z-index:3;
+ will-change:transform,opacity
+}
+#badge::before{
+ content:"";position:absolute;inset:-2px;border-radius:50%;
+ background:conic-gradient(var(--orange) var(--read,0%),rgba(255,255,255,.16) 0);
+ -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));
+ mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));
+ opacity:var(--ring,0);pointer-events:none
+}
+#badge .coin{
+ position:absolute;inset:0;border-radius:inherit;overflow:hidden;
+ background:none;border:0;transform-style:flat
+}
+#badge .coin::before,#badge .coin::after{display:none}
+#badge .coin .frame{
+ position:absolute;inset:0;width:100%;height:100%;display:block;
+ border:0;border-radius:inherit;background:none;mask-image:none;
+ filter:grayscale(.72) contrast(1.06) brightness(var(--exposure,1));
+ image-rendering:-webkit-optimize-contrast;image-rendering:high-quality;
+ transform:none;pointer-events:none
+}
+#badge:not(.small){
+ width:var(--badge-size,54px);height:var(--badge-size,54px);perspective:none
+}
+#badge:not(.small) .coin{inset:0;border-radius:inherit;overflow:hidden;border:0}
+#badge:not(.small) .coin .frame{
+ border:0;border-radius:inherit;mask-image:none;transform:none;
+ filter:grayscale(.72) contrast(1.06) brightness(var(--exposure,1));
+ image-rendering:-webkit-optimize-contrast;image-rendering:high-quality
+}
+#badge.small{padding:0;background:none;border-radius:50%;width:var(--badge-size,54px);height:var(--badge-size,54px)}
+#badge.small .coin{inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.32);background:linear-gradient(150deg,rgba(255,169,118,.26),rgba(255,255,255,.04))}
+#badge.small .coin .frame{border:0;border-radius:50%;filter:grayscale(.28) contrast(1.05) brightness(1.04);image-rendering:high-quality}
+#badge:hover .coin .frame{filter:grayscale(0) contrast(1.05) brightness(1.05)}
+body.still #hero-wave-front{display:block}
 body.still .actions .btn:hover{transform:none}
